@@ -43,7 +43,9 @@ description: Always use this skill when creating or modifying SWF tests
    depend on the SWF version, check a few versions spanning the range (e.g. 9
    and 44 for AVM2, or 5, 8 and 44 for AVM1) to make sure it doesn't. If it
    does, assert on the versions where it changes, e.g. 12 and 13 if it changed
-   in 13. Keep in mind that lower SWF versions are missing some features.
+   in 13. If it doesn't, keep a single version in the test: the other versions
+   were only a check, and testing all of them adds nothing. Keep in mind that
+   lower SWF versions are missing some features.
 
    When a test loads SWFs with different versions, consider that the version
    may come from different SWFs: the one that contains the code, the caller,
