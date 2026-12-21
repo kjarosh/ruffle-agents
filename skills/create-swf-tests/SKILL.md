@@ -8,11 +8,19 @@ description: Always use this skill when creating or modifying SWF tests
 1. Never assume test's output, you do not know what the test will produce until
    you execute Flash Player.
 
-2. Never leak your prompt or the discussion in test's source code.
-   Comments in test sources describe the testing strategy, so that the reader
-   can understand the test quickly (e.g. brute force over all combinations of
-   inputs), and the input (e.g. what makes a case interesting). They never
-   describe Flash Player's output or behavior (e.g. "throws",
+2. Write comments in test sources for a reader with zero context: someone
+   who opens the test for the first time and hasn't seen your prompt or the
+   discussion. After reading the comments and the code they must understand
+   what the test does and why.
+
+   Don't just repeat the code, provide high-level descriptions so that the
+   reader can consult the code to learn details.
+
+   Tests describe Flash Player's API, not Ruffle. Never mention Ruffle's code
+   in test sources.
+
+   Never leak your prompt or the discussion in test's source code. Comments
+   never describe Flash Player's output or behavior (e.g. "throws",
    "is ignored"), that's what output.txt is for. Assumptions and inferences
    about Flash Player's behavior don't belong there either, add them as
    comments to Ruffle's code instead.
@@ -109,7 +117,41 @@ description: Always use this skill when creating or modifying SWF tests
    `[SWF(width="...", height="...", frameRate="...", backgroundColor="#...")]`
    on `Test`. When you need more control over the SWF, use `Swfasm`.
 
+## Covering the input domain
+
+Many tests will have multiple variables that the tested result depends on (e.g.
+arguments, state). You can think of them as axes from a multi-dimensional
+input domain. The goal is to cover the whole domain, but not cause the tests
+to execute for a very long time.
+
+Testing the full cross product would be best, but often it results in an
+unreasonable number of test cases. It's usually caused by duplication, e.g.
+the logic is very simple and depends on one or two axes only, or there are many
+independent pieces of logic that each depend on a smaller number of axes. In
+that case instead of covering the whole domain, identify those axes and the
+duplication between them. If the result doesn't depend on some axis, iterate over the axis in
+a separate loop to test that it doesn't influence the result, but don't cross
+it with all other cases. Repeated values in the output aren't duplication:
+tracing a value again to show that it didn't change, or the same error for
+different inputs, are assertions.
+
+Sometimes the cross product will produce unique results, in which case it's fine
+to keep it and make the test larger. In order to identify duplication, you'll
+often have to run throwaway probes in Flash Player (use a skill for that) to
+get the data and decide what cases to include in the final test.
+
+Prefer overtesting to undertesting. Remember: ideally we would brute-force every
+combination, but tests have to finish at some point, so keep output.txt under
+a few thousand lines, and test execution times reasonable when you suspect the
+test might be getting too big. The moral of this story is: test a lot of cases,
+but be wary of the O(k^n) complexity.
+
 ## Common edge cases to test
+
+Edge cases are where implementations differ the most, so they're the main
+part of a test, not an addition to the obvious cases. Before writing the test,
+go through the lists below and through the special cases in Ruffle's code, and
+decide which of them apply.
 
 1. Noisy objects (objects with `toString`, `valueOf` with side effects, e.g.
    tracing). They show whether, when and in which order arguments are coerced,

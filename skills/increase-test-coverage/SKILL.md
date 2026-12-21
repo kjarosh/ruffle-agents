@@ -60,13 +60,16 @@ For each test:
    Look at existing tests in that area to see what a typical scope is.
 2. Keep the scope wide. Every test has a fixed cost to load and run, so add
    related cases instead of writing several tiny tests.
-3. Create the test, compile it, and run it in Flash Player (use a skill for
-   that).
-4. Read Flash Player's output and check that each case makes sense. The output
+3. Create the test (use a skill for that). Before writing it, decide which
+   edge cases to test and which of them to combine. Most bugs are in edge
+   cases, so they're the main part of the test.
+4. Compile the test and run it in Flash Player (use a skill for that).
+5. Read Flash Player's output and check that each case makes sense. The output
    often suggests more cases worth adding, and sometimes shows that some cases
-   are redundant. Update the test and go back to step 3.
-5. Stop when the test covers the behavior well enough that someone who later
+   are redundant. Look for results that surprise you or differ from Ruffle's
+   code, and add cases around them. Update the test and go back to step 4.
+6. Stop when the test covers the behavior well enough that someone who later
    sees it fail can tell what to fix. Don't go further than that.
-6. Run the test in Ruffle. If it fails, mark it with `known_failure = true`.
+7. Run the test in Ruffle. If it fails, mark it with `known_failure = true`.
 
 Then pick the next area and repeat.
