@@ -37,6 +37,10 @@ description: Always use this skill when creating or modifying SWF tests
 
 5. After creating the test, compile it, and execute it (use a skill for that).
 
+   Pay attention to how long the test takes to execute, both in Flash Player and
+   in Ruffle. Tests may take unexpectedly long, even when they look simple or
+   their output is short.
+
 6. Prefer using output.txt, but if for some reason you have to compare visuals,
    add a visual test. This is a test that will compare the final visual output
    of Flash Player with Ruffle. In that case a visual output from Flash Player
