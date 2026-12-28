@@ -71,5 +71,8 @@ For each test:
 6. Stop when the test covers the behavior well enough that someone who later
    sees it fail can tell what to fix. Don't go further than that.
 7. Run the test in Ruffle. If it fails, mark it with `known_failure = true`.
+8. If the test panics, don't artificially increase number of tests just to
+   assert on non-panicking test cases. Try committing a small patch fixing the
+   panic instead.
 
 Then pick the next area and repeat.

@@ -49,7 +49,7 @@ description: Always use this skill when creating or modifying SWF tests
 8. Choose the SWF version deliberately, don't copy it from another test.
    Every SWF requires a version. If there's potential for the behavior to
    depend on the SWF version, check a few versions spanning the range (e.g. 9
-   and 44 for AVM2, or 5, 8 and 44 for AVM1) to make sure it doesn't. If it
+   and 43 for AVM2, or 5, 8 and 43 for AVM1) to make sure it doesn't. If it
    does, assert on the versions where it changes, e.g. 12 and 13 if it changed
    in 13. If it doesn't, keep a single version in the test: the other versions
    were only a check, and testing all of them adds nothing. Keep in mind that
@@ -64,16 +64,28 @@ description: Always use this skill when creating or modifying SWF tests
    (a known limitation), so keep the SWF version within what the player
    supports.
 
-9. If the test needs content defined by tags rather than created by
-   ActionScript (e.g. shapes, buttons, library symbols, fonts, sounds, multiple
-   frames), use `Swfasm` as the compiler, both for AVM1 and AVM2.
+9. Flash Player's behavior may also depend on the platform it runs on. If
+   there's potential for that, compare the outputs from Windows and Linux. If
+   you can't run Flash Player on one of them, ask the user for the output and
+   whether you should investigate other platforms.
 
-10. When the output depends on fonts (e.g. text metrics, wrapping, autosize),
+   If the outputs are the same, don't set the platform. If they differ, Windows
+   is the reference, because most SWFs were made for it. Set
+   `player_options.platform` to the platform the output comes from. When the
+   difference is relevant to the tested API, assert on both platforms using
+   subtests, each with its own `platform` and `output_path`. Don't drop cases
+   only because they differ between platforms.
+
+10. If the test needs content defined by tags rather than created by
+    ActionScript (e.g. shapes, buttons, library symbols, fonts, sounds, multiple
+    frames), use `Swfasm` as the compiler, both for AVM1 and AVM2.
+
+11. When the output depends on fonts (e.g. text metrics, wrapping, autosize),
     use an embedded font or a device font set in `test.toml`. Otherwise Flash
     Player and Ruffle render with different fonts, and their outputs can't be
     compared.
 
-11. Flash Player's trace output may not preserve unusual characters (e.g.
+12. Flash Player's trace output may not preserve unusual characters (e.g.
     control characters, null bytes). Trace strings that may contain them
     escaped, e.g. with `escape()` or as char codes.
 
