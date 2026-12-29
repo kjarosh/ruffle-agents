@@ -43,7 +43,12 @@ description: Always use this skill when creating or modifying SWF tests
 
    Read the output and make sure that every case tests what it's supposed to:
    that it doesn't fail in the test's own code, and that the output shows the
-   effect of what the case does.
+   effect of what the case does. Label the cases so that every line of the
+   output can be matched to its case, also when values print the same way (e.g.
+   `1` and `"1"`).
+
+   Cases shouldn't influence each other. Create new objects for every case, and
+   move cases that change shared state (e.g. the root) to the end.
 
 6. Prefer using output.txt, but if for some reason you have to compare visuals,
    add a visual test. This is a test that will compare the final visual output
@@ -63,6 +68,9 @@ description: Always use this skill when creating or modifying SWF tests
    If it doesn't, keep a single version in the test: the other versions
    were only a check, and testing all of them adds nothing. Keep in mind that
    lower SWF versions are missing some features.
+
+   Put each asserted version in its own subdirectory with the same sources
+   (e.g. `example_test/swf7` and `example_test/swf8`).
 
    When a test loads SWFs with different versions, consider that the version
    may come from different SWFs: the one that contains the code, the caller,
@@ -212,12 +220,8 @@ use your best judgement and Ruffle's code to infer what's worth testing.
    concatenation, so `trace("x: " + v)` can't tell it apart from `""`, trace
    `typeof v` as well.
 
-2. For floats, NaNs (0.0/0.0), infinities (1.0/0.0, -1.0/0.0), negative zero
-   (`trace` prints it as `0`, use `1/x` to tell it apart), integer boundaries
-   (2^31, 2^32), negative and fractional values. Rascal compiles `-0` (and
-   `-0.0` with constant folding) to positive zero, create negative zero at
-   runtime instead (e.g.
-   `0 * -1`) and check with `1/x` that it really is negative.
+2. For floats, NaNs (0.0/0.0), infinities (1.0/0.0, -1.0/0.0), integer boundaries
+   (2^31, 2^32), negative and fractional values.
 
 3. Numeric strings: with whitespace (`" 5"`), hexadecimal (`"0x10"`),
    exponents (`"1e3"`), empty (`""`).
@@ -244,6 +248,43 @@ use your best judgement and Ruffle's code to infer what's worth testing.
 9. Throwing code passed as arguments (e.g. a `valueOf` or `toString` that
    throws): check whether the error propagates out of the call or is swallowed,
    and which side effects of the call happened before it was thrown.
+
+10. Paths to clips (e.g. `"../clip"`, `"_parent.clip"`): try relative and
+    absolute ones, code running in a clip other than the root, and both ways of
+    calling (see the pitfalls below), as they're resolved from different clips.
+
+## Common AVM1 pitfalls
+
+These make a test check something else than intended, usually without any
+error.
+
+1. `Function.call` and `Function.apply` aren't equivalent to calling a method
+   directly. Builtins may behave differently, e.g. resolve paths from another
+   clip. Call the tested method directly, also in helpers that take a variable
+   number of arguments, and test `call` and `apply` as separate cases.
+
+2. In SWF 6 and lower, names are case-insensitive, so a variable can hide a
+   class (e.g. `xml` hides `XML`, `array` hides `Array`). Name variables so that
+   the same source works in every version.
+
+3. SWF 5 doesn't have closures, `call`, `apply`, `instanceof` or
+   `hasOwnProperty`, and its strings consist of bytes. Pass values to callbacks
+   as properties instead of capturing them.
+
+4. Methods added in newer versions are hidden in older ones, and calling them
+   does nothing. When a helper needs such a method, make it available with
+   `ASSetPropFlags(object, name, 0, flags)`, where `flags` are the version flags
+   of the property. Use it also to check whether the behavior itself depends on
+   the version, or only the availability of the method.
+
+5. `tellTarget` changes where variables are looked up too. Copy the values used
+   inside it to local variables first.
+
+6. Some values depend on the environment and not on the test, e.g. the mouse
+   position. The window of the player may not be active yet when the first
+   frame runs, which affects focus, so run such cases a few frames later.
+
+7. Don't test negative zero, AVM1 code can't tell it apart from zero.
 
 ## Common AVM2 edge cases to test
 
