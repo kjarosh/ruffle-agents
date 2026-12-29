@@ -41,6 +41,10 @@ description: Always use this skill when creating or modifying SWF tests
    in Ruffle. Tests may take unexpectedly long, even when they look simple or
    their output is short.
 
+   Read the output and make sure that every case tests what it's supposed to:
+   that it doesn't fail in the test's own code, and that the output shows the
+   effect of what the case does.
+
 6. Prefer using output.txt, but if for some reason you have to compare visuals,
    add a visual test. This is a test that will compare the final visual output
    of Flash Player with Ruffle. In that case a visual output from Flash Player
@@ -55,7 +59,8 @@ description: Always use this skill when creating or modifying SWF tests
    depend on the SWF version, check a few versions spanning the range (e.g. 9
    and 43 for AVM2, or 5, 8 and 43 for AVM1) to make sure it doesn't. If it
    does, assert on the versions where it changes, e.g. 12 and 13 if it changed
-   in 13. If it doesn't, keep a single version in the test: the other versions
+   in 13. It may change more than once, so check the versions in between too.
+   If it doesn't, keep a single version in the test: the other versions
    were only a check, and testing all of them adds nothing. Keep in mind that
    lower SWF versions are missing some features.
 
@@ -92,6 +97,10 @@ description: Always use this skill when creating or modifying SWF tests
 12. Flash Player's trace output may not preserve unusual characters (e.g.
     control characters, null bytes). Trace strings that may contain them
     escaped, e.g. with `escape()` or as char codes.
+
+13. When the test is finished, read this skill again and check the test against
+    every rule. Rules are easy to miss when writing, especially in helpers and
+    when creating many tests at once.
 
 ## Creating AVM1 tests
 
@@ -157,10 +166,11 @@ often have to run throwaway probes in Flash Player (use a skill for that) to
 get the data and decide what cases to include in the final test.
 
 Prefer overtesting to undertesting. Remember: ideally we would brute-force every
-combination, but tests have to finish at some point, so keep output.txt under
-a few thousand lines, and test execution times reasonable when you suspect the
-test might be getting too big. The moral of this story is: test a lot of cases,
-but be wary of the O(k^n) complexity.
+combination, but tests have to finish at some point, so if output.txt grows over
+a few thousand lines or you suspect the test might be getting too big, make sure
+execution times are reasonable.
+The moral of this story is: test a lot of cases, but be wary of the O(k^n)
+complexity.
 
 ## Common edge cases to test
 
@@ -189,7 +199,8 @@ decide which of them apply.
 
 5. Enumeration order (e.g. `for..in`) is usually fine to include in the
    output, it's observable behavior too. Avoid depending on it only when
-   there's a good reason, e.g. it isn't deterministic.
+   there's a good reason, e.g. it isn't deterministic (execute the test several
+   times to check).
 
 ## Common AVM1 edge cases to test
 

@@ -73,6 +73,8 @@ For each test:
 7. Run the test in Ruffle. If it fails, mark it with `known_failure = true`.
 8. If the test panics, don't artificially increase number of tests just to
    assert on non-panicking test cases. Try committing a small patch fixing the
-   panic instead.
+   panic instead. Measure what Flash Player does in that case first, don't
+   assume it (e.g. that numbers wrap on overflow). If the patch deliberately
+   does something else, explain it in a comment.
 
 Then pick the next area and repeat.
